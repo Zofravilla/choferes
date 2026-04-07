@@ -1,0 +1,15 @@
+<svg width="100" height="80" viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg">
+  <!-- Ground Line -->
+  <line x1="0" y1="75" x2="100" y2="75" stroke="#333" stroke-width="1.5" />
+  
+  <!-- Red Block -->
+  <rect x="10" y="55" width="22" height="20" fill="#e11d48" />
+  
+  <!-- White Block -->
+  <rect x="36" y="40" width="45" height="35" fill="#f8fafc" stroke="#333" stroke-width="0.5" />
+  <!-- Shadow/3D effect for white block -->
+  <polygon points="36,40 81,40 81,75 36,75" fill="none" stroke="#1f2937" stroke-width="3" stroke-linejoin="round" />
+  
+  <!-- Blue Block -->
+  <rect x="36" y="15" width="45" height="25" fill="#0369a1" />
+</svg>
