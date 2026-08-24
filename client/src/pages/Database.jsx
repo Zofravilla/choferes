@@ -18,6 +18,8 @@ const ALL_COLUMNS = [
   { id: 'LIC_COND', label: 'LIC COND' },
   { id: 'TELEFONO', label: 'TELÉFONO' },
   { id: 'CN_REP', label: 'CLÁUSULA NR' },
+  { id: 'CARGA_SODA', label: 'CARGA SODA' },
+  { id: 'VENC_RNPQ', label: 'VTO RNPQ' },
   { id: 'updated_at', label: 'MODIFICADO' }
 ];
 
@@ -262,6 +264,8 @@ export default function Database() {
                   <td>{formatDateDisplay(c.LIC_COND)}</td>
                   <td>{c.TELEFONO}</td>
                   <td>{c.CN_REP}</td>
+                  <td style={{ textAlign: 'center' }}>{c.CARGA_SODA ? 'Sí' : '-'}</td>
+                  <td>{c.CARGA_SODA ? formatDateDisplay(c.VENC_RNPQ) : '-'}</td>
                   <td><span style={{ fontSize: '0.85rem', color: 'var(--text-light)' }}>{formatDateTimeDisplay(c.updated_at)}</span></td>
                 </tr>
               ))}

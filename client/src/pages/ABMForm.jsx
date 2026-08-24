@@ -17,6 +17,8 @@ const initialForm = {
   LIC_COND: null,
   CN_REP: null, 
   TELEFONO: null,
+  CARGA_SODA: false,
+  VENC_RNPQ: null,
   updated_at: null
 };
 
@@ -39,7 +41,7 @@ const dateFieldNames = {
   CN_REP: 'Vto. Cláusula No Repetición'
 };
 
-const CRITICAL_FIELDS = ['TECNICA_CAMION', 'TECNICA_BATEA', 'SEG_TRACTOR', 'SEG_BATEA'];
+const BASE_CRITICAL_FIELDS = ['TECNICA_CAMION', 'TECNICA_BATEA', 'SEG_TRACTOR', 'SEG_BATEA'];
 
 export default function ABMForm() {
   const [searchDni, setSearchDni] = useState('');
@@ -119,7 +121,8 @@ export default function ABMForm() {
         return;
       }
 
-      const hasIssues = CRITICAL_FIELDS.some(field => {
+      const currentCriticalFields = formData.CARGA_SODA ? [...BASE_CRITICAL_FIELDS, 'VENC_RNPQ'] : BASE_CRITICAL_FIELDS;
+      const hasIssues = currentCriticalFields.some(field => {
         const value = formData[field];
         return getDateStatus(value) === 'expired' || isMissing(value);
       });
@@ -201,8 +204,9 @@ export default function ABMForm() {
     });
   };
 
+  const currentCriticalFields = formData.CARGA_SODA ? [...BASE_CRITICAL_FIELDS, 'VENC_RNPQ'] : BASE_CRITICAL_FIELDS;
   const criticalExpirations = [];
-  CRITICAL_FIELDS.forEach(field => {
+  currentCriticalFields.forEach(field => {
     const value = formData[field];
     const status = getDateStatus(value);
     // If expired OR missing
@@ -212,7 +216,8 @@ export default function ABMForm() {
   });
 
   const getStyleForDate = (fieldName) => {
-    if (!CRITICAL_FIELDS.includes(fieldName)) return {}; // No red style for non-critical fields
+    const currentCriticalFields = formData.CARGA_SODA ? [...BASE_CRITICAL_FIELDS, 'VENC_RNPQ'] : BASE_CRITICAL_FIELDS;
+    if (!currentCriticalFields.includes(fieldName)) return {}; // No red style for non-critical fields
     
     const value = formData[fieldName];
     const status = getDateStatus(value);
@@ -338,13 +343,88 @@ export default function ABMForm() {
 
         <h3 className="sub-section-title">Vencimientos</h3>
         
+        {(() => {
+          const isRnpqMissing = isMissing(formData.VENC_RNPQ);
+          const isRnpqExpired = getDateStatus(formData.VENC_RNPQ) === 'expired';
+          const isRnpqValid = formData.CARGA_SODA && !isRnpqMissing && !isRnpqExpired;
+          
+          let boxBg = 'var(--bg-card)';
+          let boxBorder = '1px solid var(--border-color)';
+          let titleColor = 'inherit';
+          let dashColor = '#86efac';
+          
+          if (formData.CARGA_SODA) {
+             if (isRnpqValid) {
+               boxBg = '#f0fdf4';
+               boxBorder = '2px solid #22c55e';
+               titleColor = '#166534';
+               dashColor = '#86efac';
+             } else {
+               boxBg = '#fef2f2';
+               boxBorder = '2px solid #ef4444';
+               titleColor = '#991b1b';
+               dashColor = '#fca5a5';
+             }
+          }
+
+          return (
+            <div style={{ marginBottom: '1.5rem', padding: '1.5rem', background: boxBg, borderRadius: '8px', border: boxBorder, transition: 'all 0.3s ease' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                <input 
+                  type="checkbox" 
+                  id="carga_soda" 
+                  checked={formData.CARGA_SODA || false}
+                  onChange={e => setFormData({...formData, CARGA_SODA: e.target.checked})}
+                  style={{ width: '24px', height: '24px', cursor: 'pointer' }}
+                />
+                <label htmlFor="carga_soda" style={{ fontSize: '1.1rem', fontWeight: 'bold', cursor: 'pointer', margin: 0, color: titleColor }}>
+                  Camión carga/descarga producto SODA
+                </label>
+                <a 
+                  href="https://dominio-rnpq.minseg.gob.ar/index.php" 
+                  target="_blank" 
+                  rel="noreferrer"
+                  className="btn btn-outline"
+                  style={{ marginLeft: 'auto', fontSize: '0.85rem', padding: '0.4rem 1rem' }}
+                >
+                  Abrir Web MinSeg (RNPQ)
+                </a>
+              </div>
+              
+              {formData.CARGA_SODA && (
+                <div style={{ marginTop: '1.5rem', paddingTop: '1.5rem', borderTop: `1px dashed ${dashColor}`, display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                  <div style={{ flex: 1 }}>
+                    <label style={{ display: 'block', fontWeight: 'bold', fontSize: '1rem', color: titleColor, marginBottom: '0.5rem' }}>
+                      Vencimiento RNPQ (SODA) <span className="req-star">*</span>
+                    </label>
+                    <p style={{ margin: 0, fontSize: '0.85rem', color: isRnpqValid ? '#15803d' : '#b91c1c' }}>
+                      {isRnpqValid ? '✔ Vencimiento cargado y al día.' : '⚠ Este dato es obligatorio y crítico para permitir el acceso.'}
+                    </p>
+                  </div>
+                  <div style={{ width: '250px' }}>
+                    <input 
+                      type="date" 
+                      className="form-control" 
+                      value={formData.VENC_RNPQ || ''} 
+                      onChange={e => setFormData({...formData, VENC_RNPQ: e.target.value || null})}
+                      style={{ ...getStyleForDate('VENC_RNPQ'), fontSize: '1.1rem', padding: '0.75rem', fontWeight: 'bold' }}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })()}
+
         <div className="form-grid dates-grid">
-          {Object.entries(dateFieldNames).map(([fieldKey, label]) => (
+          {Object.entries(dateFieldNames).map(([fieldKey, label]) => {
+            const currentCriticalFields = formData.CARGA_SODA ? [...BASE_CRITICAL_FIELDS, 'VENC_RNPQ'] : BASE_CRITICAL_FIELDS;
+            return (
               <div className="form-group" key={fieldKey}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <label>
                     {label} 
-                    {CRITICAL_FIELDS.includes(fieldKey) && (getDateStatus(formData[fieldKey]) === 'expired' || isMissing(formData[fieldKey])) && <span className="req-star">*</span>}
+                    {currentCriticalFields.includes(fieldKey) && (getDateStatus(formData[fieldKey]) === 'expired' || isMissing(formData[fieldKey])) && <span className="req-star">*</span>}
                   </label>
                   {fieldKey === 'FORM_931' && (
                     <button 
@@ -377,7 +457,8 @@ export default function ABMForm() {
                   />
                 )}
              </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>
