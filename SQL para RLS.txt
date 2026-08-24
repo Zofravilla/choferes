@@ -1,0 +1,6 @@
+-- Permitir leer y escribir a cualquier visitante (anon)
+CREATE POLICY "Permitir acceso anonimo completo" 
+ON nombre_de_tu_tabla 
+TO anon 
+USING (true) 
+WITH CHECK (true);

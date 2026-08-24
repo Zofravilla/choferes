@@ -65,7 +65,9 @@ app.post('/api/choferes', async (req, res) => {
             FORM_931: data.FORM_931 || null,
             LIC_COND: data.LIC_COND || null,
             TELEFONO: data.TELEFONO || null,
-            CN_REP: data.CN_REP || null
+            CN_REP: data.CN_REP || null,
+            CARGA_SODA: data.CARGA_SODA || false,
+            VENC_RNPQ: data.VENC_RNPQ || null
         });
 
     if (error) {
